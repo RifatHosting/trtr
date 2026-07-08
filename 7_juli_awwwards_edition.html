@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>7 Juli — The Ultimate Cute Celebration</title>
+    
+    <!-- Preconnect & Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fredoka untuk kesan sangat bulat, tebal, dan menggemaskan. Quicksand untuk teks yang bersih dan elegan -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+
+    <style>
+        :root {
+            /* Palette: Awwwards Soft Girl / Coquette */
+            --bg-base: #FFF0F5; /* Lavender blush */
+            --bg-surface: #FFE4E1; /* Misty rose */
+            
+            --pink-light: #FFB6C1;
+            --pink-main: #FF69B4; /* Hot pink softened */
+            --pink-vivid: #FF1493; /* Deep pink */
+            --pink-neon: #ff2a85;
+            
+            --accent-cream: #FFFDD0;
+            --accent-blue: #E0FFFF; /* Light cyan for holographic touch */
+            
+            --text-dark: #4A0E2E;
+            --text-p: #8A4B6B;
+            
+            /* Typography */
+            --font-display: 'Fredoka', sans-serif;
+            --font-body: 'Quicksand', sans-serif;
+            
+            /* Physical properties */
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --ease-fluid: cubic-bezier(0.43, 0.13, 0.23, 0.96);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; /* Custom cursor override everywhere */ }
+        
+        html { scroll-behavior: initial; }
+        
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-p);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::selection { background: var(--pink-vivid); color: white; }
+        
+        /* Utility Classes */
+        .overflow-hidden { overflow: hidden; }
+        .relative { position: relative; }
+        .flex-center { display: flex; justify-content: center; align-items: center; }
+        .text-mask { overflow: hidden; display: block; }
+        .text-mask > * { display: inline-block; transform-origin: left bottom; }
+
+        /* SVG Gooey Filter applied via CSS */
+        .gooey-filter { filter: url('#gooey'); }
+        
+        /* Dynamic Noise Overlay */
+        .noise-overlay {
+            position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay; opacity: 0.8;
+        }
+
+        /* Abstract Gradient Blob Background */
+        .bg-blobs { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.6; }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: var(--pink-light); animation: float 15s ease-in-out infinite alternate; }
+        .blob-2 { bottom: -20%; right: -10%; width: 60vw; height: 60vw; background: var(--accent-cream); animation: float 20s ease-in-out infinite alternate-reverse; }
+        .blob-3 { top: 40%; left: 30%; width: 40vw; height: 40vw; background: var(--accent-blue); opacity: 0.4; animation: float 18s ease-in-out infinite alternate; }
+
+        @keyframes float { 
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); } 
+            100% { transform: translate(100px, 50px) scale(1.1) rotate(20deg); } 
+        }
+
+        /* Canvas Particle System Layer */
+        #interactive-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+        /* Custom Cursor Awwwards Style */
+        .cursor-dot, .cursor-follower {
+            position: fixed; top: 0; left: 0; pointer-events: none; z-index: 10000;
+            border-radius: 50%; transform: translate(-50%, -50%);
+        }
+        .cursor-dot {
+            width: 8px; height: 8px; background: var(--pink-vivid);
+            transition: transform 0.2s var(--ease-out-expo);
+        }
+        .cursor-follower {
+            width: 40px; height: 40px; border: 1.5px solid var(--pink-main);
+            background: rgba(255, 105, 180, 0.1); backdrop-filter: blur(2px);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 14px; color: transparent; font-weight: bold; font-family: var(--font-display);
+        }
+        
+        /* Hover States for Cursor */
+        body.hover-magnetic .cursor-follower { width: 60px; height: 60px; background: transparent; border-color: var(--pink-vivid); }
+        body.hover-magnetic .cursor-dot { transform: translate(-50%, -50%) scale(0); }
+        body.hover-drag .cursor-follower { width: 80px; height: 80px; background: var(--pink-main); color: white; border: none; mix-blend-mode: normal;}
+        body.hover-drag .cursor-follower::after { content: 'DRAG'; }
+        body.hover-drag .cursor-dot { display: none; }
+
+        /* Magnetic Item Wrapper */
+        .magnetic-wrap { display: inline-block; position: relative; padding: 20px; margin: -20px; z-index: 10; }
+        .magnetic-inner { display: inline-block; transition: transform 0.3s var(--ease-out-expo); }
+
+        /* Immersive Loader */
+        #loader {
+            position: fixed; inset: 0; z-index: 9000; background: var(--bg-base);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .loader-blob {
+            width: 150px; height: 150px; background: var(--pink-main);
+            border-radius: 50%; position: relative;
+            animation: blobPulse 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-family: var(--font-display); font-size: 2rem;
+            box-shadow: 0 0 50px rgba(255, 105, 180, 0.5);
+        }
+        .loader-progress {
+            margin-top: 30px; font-family: var(--font-display); font-size: 1.2rem;
+            color: var(--pink-vivid); font-weight: 600; letter-spacing: 2px;
+        }
+        @keyframes blobPulse {
+            0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; transform: scale(1) rotate(0deg); }
+            50% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: scale(1.1) rotate(10deg); }
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh; width: 100vw; position: relative;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 0 5vw; z-index: 2;
+        }
+
+        /* Floating Cute SVGs (Stickers) */
+        .sticker {
+            position: absolute; pointer-events: none; filter: drop-shadow(0 10px 15px rgba(255, 105, 180, 0.2));
+            z-index: -1; transform-origin: center;
+        }
+        .stk-1 { top: 15%; left: 10%; width: 80px; }
+        .stk-2 { top: 25%; right: 12%; width: 60px; }
+        .stk-3 { bottom: 20%; left: 15%; width: 90px; }
+        .stk-4 { bottom: 25%; right: 15%; width: 70px; }
+        .stk-5 { top: 10%; right: 35%; width: 40px; } /* Little sparkle */
+
+        .hero-tag {
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px);
+            border: 2px solid white; padding: 10px 24px; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 700; color: var(--pink-vivid);
+            text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 4vh; box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+
+        .hero-title {
+            font-family: var(--font-display); font-size: clamp(4rem, 12vw, 10rem);
+            line-height: 0.9; color: var(--text-dark); text-align: center;
+            font-weight: 700; text-transform: lowercase; /* Trend Awwwards */
+            letter-spacing: -0.05em; position: relative;
+        }
+        
+        .hero-title .char { 
+            display: inline-block; 
+            text-shadow: 4px 4px 0px white, 8px 8px 15px rgba(255, 105, 180, 0.15);
+        }
+        
+        .hero-title .highlight-word {
+            background: linear-gradient(120deg, var(--pink-neon), var(--pink-main));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            display: inline-block; position: relative; padding: 0 10px;
+        }
+
+        /* Bouncing Arrow */
+        .scroll-down {
+            position: absolute; bottom: 4vh; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+        .sd-text { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: var(--pink-main); }
+        .sd-arrow {
+            width: 40px; height: 40px; border-radius: 50%; background: white;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.2); color: var(--pink-vivid);
+            animation: bounceDown 2s infinite var(--ease-fluid);
+        }
+        @keyframes bounceDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(15px); } }
+
+        /* --- STORY SECTION --- */
+        .story {
+            padding: 20vh 5vw; width: 100%; display: flex; justify-content: center; align-items: center;
+            position: relative;
+        }
+        
+        .story-container {
+            max-width: 1000px; position: relative; text-align: center;
+        }
+
+        .story-text {
+            font-family: var(--font-display); font-size: clamp(2rem, 4.5vw, 4rem);
+            line-height: 1.3; color: var(--text-dark); font-weight: 500;
+        }
+        
+        /* Awwwards style text reveal */
+        .story-text .word {
+            color: rgba(74, 14, 46, 0.15); /* Dim initial state */
+            background: linear-gradient(to right, var(--text-dark) 50%, rgba(74, 14, 46, 0.15) 50%);
+            background-size: 200% 100%;
+            background-position: 100% 0;
+            -webkit-background-clip: text;
+            background-clip: text;
+            transition: background-position 0.1s;
+        }
+
+        .decorative-bow {
+            font-size: 4rem; display: block; margin: 0 auto 30px;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+            animation: gentleSwing 4s ease-in-out infinite alternate; transform-origin: top center;
+        }
+        @keyframes gentleSwing { 0% { transform: rotate(-5deg); } 100% { transform: rotate(5deg); } }
+
+        /* --- GALLERY SECTION --- */
+        .gallery-section { padding: 10vh 0; width: 100%; overflow: hidden; }
+        
+        .section-header { text-align: center; margin-bottom: 10vh; padding: 0 5vw; }
+        .section-subtitle { font-size: 1rem; font-weight: 700; color: var(--pink-main); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 15px; }
+        .section-title { font-family: var(--font-display); font-size: clamp(3rem, 6vw, 5rem); color: var(--text-dark); line-height: 1; }
+
+        /* Draggable/Scrollable Ribbon Gallery */
+        .gallery-track {
+            display: flex; gap: 3vw; padding: 0 10vw; width: max-content;
+            align-items: center;
+        }
+
+        .gal-item {
+            position: relative; border-radius: 40px; overflow: hidden;
+            background: white; padding: 15px; box-shadow: 0 20px 40px rgba(255, 105, 180, 0.15);
+            flex-shrink: 0; transform-origin: center bottom;
+        }
+        
+        /* Staggered Heights & Rotations */
+        .gal-item:nth-child(odd) { width: 350px; height: 450px; transform: rotate(-3deg) translateY(20px); }
+        .gal-item:nth-child(even) { width: 300px; height: 380px; transform: rotate(2deg) translateY(-20px); }
+        .gal-item:nth-child(3n) { width: 400px; height: 500px; transform: rotate(-1deg); }
+
+        .gal-img {
+            width: 100%; height: 100%; border-radius: 25px; overflow: hidden;
+            position: relative;
+        }
+        
+        .gal-img img {
+            width: 100%; height: 100%; object-fit: cover;
+            transform: scale(1.2); /* For parallax */
+            transition: transform 0.5s var(--ease-out-expo);
+        }
+
+        .gal-item:hover .gal-img img { transform: scale(1.05); }
+
+        /* Tape effect */
+        .tape {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-4deg);
+            width: 100px; height: 30px; background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); z-index: 2;
+        }
+
+        .gal-caption {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: var(--pink-vivid); color: white; padding: 8px 20px;
+            border-radius: 20px; font-family: var(--font-display); font-size: 1.2rem;
+            white-space: nowrap; box-shadow: 0 10px 20px rgba(255, 20, 147, 0.3);
+            opacity: 0; transform: translate(-50%, 20px); transition: all 0.4s var(--ease-out-expo);
+        }
+        .gal-item:hover .gal-caption { opacity: 1; transform: translate(-50%, 0); }
+
+        /* --- KINETIC MARQUEE --- */
+        .marquee {
+            padding: 8vh 0; background: var(--pink-vivid); overflow: hidden;
+            transform: rotate(-3deg) scale(1.1); box-shadow: 0 30px 60px rgba(255, 20, 147, 0.2);
+            position: relative; z-index: 5; border-top: 4px dashed rgba(255,255,255,0.3);
+            border-bottom: 4px dashed rgba(255,255,255,0.3);
+        }
+        
+        .marquee-inner { display: flex; white-space: nowrap; align-items: center; }
+        
+        .mq-text {
+            font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem);
+            color: white; font-weight: 700; padding: 0 2vw; display: flex; align-items: center; gap: 2vw;
+            /* Stroke effect */
+            -webkit-text-stroke: 1px transparent; transition: -webkit-text-stroke 0.3s;
+        }
+        .mq-text:hover { color: transparent; -webkit-text-stroke: 2px white; }
+        .mq-icon { font-size: 0.8em; display: inline-block; animation: spin 8s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- CLIMAX (HBD) & VIDEO --- */
+        .climax-section {
+            min-height: 100vh; padding: 15vh 5vw; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative;
+        }
+
+        .big-hbd {
+            font-family: var(--font-display); font-size: clamp(4rem, 15vw, 12rem);
+            line-height: 0.85; text-align: center; color: var(--pink-vivid);
+            position: relative; z-index: 2; margin-bottom: 10vh;
+            /* Gooey text effect preparation */
+            filter: drop-shadow(0 20px 30px rgba(255, 20, 147, 0.2));
+        }
+        
+        .big-hbd span { display: inline-block; position: relative; }
+        .big-hbd span::after {
+            content: ''; position: absolute; bottom: 10%; left: 0; width: 100%; height: 30%;
+            background: rgba(255, 255, 255, 0.4); z-index: -1; transform: skewX(-15deg);
+        }
+
+        /* Cute TV/Video Wrapper */
+        .cute-tv {
+            position: relative; width: 100%; max-width: 900px;
+            background: white; border-radius: 60px; padding: 25px;
+            box-shadow: inset 0 0 0 10px var(--pink-light), 0 30px 60px rgba(255, 105, 180, 0.2);
+            transform: scale(0.9); opacity: 0; /* Animated in via JS */
+        }
+        
+        /* TV Antennas/Ears */
+        .cute-tv::before, .cute-tv::after {
+            content: ''; position: absolute; top: -40px; width: 20px; height: 60px;
+            background: white; border-radius: 20px; z-index: -1;
+            box-shadow: inset 0 0 0 4px var(--pink-light);
+        }
+        .cute-tv::before { left: 20%; transform: rotate(-30deg); }
+        .cute-tv::after { right: 20%; transform: rotate(30deg); }
+
+        .video-inner {
+            width: 100%; height: 60vh; border-radius: 40px; overflow: hidden;
+            position: relative; background: #000;
+        }
+        .video-inner video { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+        
+        .play-btn-wrapper {
+            position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
+            background: rgba(255, 240, 245, 0.3); backdrop-filter: blur(5px); z-index: 10;
+        }
+        .play-btn {
+            width: 120px; height: 120px; background: var(--pink-vivid); border-radius: 50%;
+            color: white; display: flex; justify-content: center; align-items: center;
+            font-size: 3rem; padding-left: 10px; box-shadow: 0 15px 35px rgba(255, 20, 147, 0.4);
+            border: 4px solid white; cursor: none;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            padding: 10vh 5vw 5vh; text-align: center; display: flex; flex-direction: column; align-items: center;
+        }
+        
+        .final-msg {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem); max-width: 700px; line-height: 1.6;
+            margin-bottom: 5vh; color: var(--text-dark); font-weight: 600;
+        }
+
+        /* Magnetic Confetti Button */
+        .btn-confetti {
+            background: linear-gradient(135deg, var(--pink-main), var(--pink-vivid));
+            color: white; border: none; padding: 20px 50px; border-radius: 50px;
+            font-family: var(--font-display); font-size: 1.5rem; font-weight: 600;
+            box-shadow: 0 15px 30px rgba(255, 20, 147, 0.3), inset 0 2px 0 rgba(255,255,255,0.5);
+            position: relative; overflow: hidden;
+        }
+        .btn-confetti::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        .btn-confetti:hover::before { left: 100%; }
+
+        .credits {
+            margin-top: 15vh; font-size: 0.9rem; font-weight: 700; color: var(--pink-main); letter-spacing: 0.1em;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 768px) {
+            .cursor-dot, .cursor-follower { display: none !important; }
+            * { cursor: auto !important; }
+            .hero-title { font-size: 4.5rem; }
+            .sticker { display: none; } /* Hide complex stickers on mobile for performance/clutter */
+            .gallery-track { padding: 0 5vw; gap: 5vw; }
+            .gal-item, .gal-item:nth-child(odd), .gal-item:nth-child(even), .gal-item:nth-child(3n) {
+                width: 80vw; height: 50vh; transform: none !important;
+            }
+            .video-inner { height: 40vh; }
+            .cute-tv { border-radius: 30px; padding: 15px; }
+            .btn-confetti { padding: 15px 30px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG Filters for Awwwards Effects -->
+    <svg style="position: absolute; width: 0; height: 0;" aria-hidden="true">
+        <defs>
+            <filter id="gooey">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+                <feBlend in="SourceGraphic" in2="goo" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="noise-overlay"></div>
+    
+    <div class="bg-blobs gooey-filter">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <canvas id="interactive-canvas"></canvas>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-follower" id="cursor-f"></div>
+    <div class="cursor-dot" id="cursor-d"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-blob gooey-filter"><span id="l-pct">0%</span></div>
+        <div class="loader-progress">PREPARING SURPRISE</div>
+    </div>
+
+    <main data-scroll-container>
+        
+        <section class="hero" id="hero">
+            <!-- Cute Vector Stickers -->
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 85C20 60 10 40 10 25c0-15 15-20 25-10 15-15 45-15 45 10 0 15-10 35-30 60z' fill='%23FF1493'/></svg>" class="sticker stk-1" alt="heart">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%23FFFDD0'/><circle cx='35' cy='45' r='5' fill='%23000'/><circle cx='65' cy='45' r='5' fill='%23000'/><path d='M40 60 Q50 70 60 60' stroke='%23000' stroke-width='4' fill='none' stroke-linecap='round'/><circle cx='25' cy='55' r='8' fill='%23FFB6C1' opacity='0.7'/><circle cx='75' cy='55' r='8' fill='%23FFB6C1' opacity='0.7'/></svg>" class="sticker stk-2" alt="smile">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M20 50 Q50 20 80 50 Q50 80 20 50 Z' fill='%23E0FFFF'/><circle cx='50' cy='50' r='15' fill='%23FF69B4'/></svg>" class="sticker stk-3" alt="candy">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40' fill='%23FFD700'/></svg>" class="sticker stk-4" alt="star">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,10 60,40 90,50 60,60 50,90 40,60 10,50 40,40' fill='%23FFF'/></svg>" class="sticker stk-5" alt="sparkle">
+
+            <div class="hero-tag magnetic-wrap">
+                <div class="magnetic-inner">🎀 Special Day Unlocked</div>
+            </div>
+
+            <h1 class="hero-title" id="h-title">
+                <div class="text-mask"><span class="h-char">t</span><span class="h-char">u</span><span class="h-char">j</span><span class="h-char">u</span><span class="h-char">h</span></div>
+                <div class="text-mask"><span class="highlight-word h-char">juli</span></div>
+            </h1>
+
+            <div class="scroll-down" id="h-scroll">
+                <span class="sd-text">Scroll to open</span>
+                <div class="sd-arrow">↓</div>
+            </div>
+        </section>
+
+        <section class="story">
+            <div class="story-container">
+                <span class="decorative-bow">🎀</span>
+                <p class="story-text" id="s-text">
+                    Sebuah perayaan digital yang dibuat khusus dengan banyak warna merah muda, animasi gemas, dan sedikit sihir web untuk merayakan hari spesial ini.
+                </p>
+            </div>
+        </section>
+
+        <section class="gallery-section">
+            <div class="section-header">
+                <p class="section-subtitle">Koleksi Manis</p>
+                <h2 class="section-title text-mask"><span id="g-title-anim">Memories & Smiles</span></h2>
+            </div>
+            
+            <!-- Awwwards horizontal scroll implementation -->
+            <div class="gallery-track" id="g-track" data-magnetic-hover="drag">
+                <div class="gal-item">
+                    <div class="tape"></div>
+                    <div class="gal-img"><img src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?q=80&w=2072&auto=format&fit=crop" alt="Memory"></div>
+                    <div class="gal-caption">Senyum Pertama 💖</div>
+                </div>
+                <div class="gal-item">
+                    <div class="tape"></div>
+                    <div class="gal-img"><img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=2070&auto=format&fit=crop" alt="Memory"></div>
+                    <div class="gal-caption">Hari Ceria 🌸</div>
+                </div>
+                <div class="gal-item">
+                    <div class="tape"></div>
+                    <div class="gal-img"><img src="https://images.unsplash.com/photo-1515238152791-3877c1023c07?q=80&w=2074&auto=format&fit=crop" alt="Memory"></div>
+                    <div class="gal-caption">Langkah Bersama ✨</div>
+                </div>
+                <div class="gal-item">
+                    <div class="tape"></div>
+                    <div class="gal-img"><img src="https://images.unsplash.com/photo-1505909182942-e2f09aee3e89?q=80&w=2072&auto=format&fit=crop" alt="Memory"></div>
+                    <div class="gal-caption">Momen Manis 🍰</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="marquee">
+            <div class="marquee-inner" id="mq-inner">
+                <div class="mq-text">
+                    HAPPY BIRTHDAY <span class="mq-icon">✿</span> 
+                    STAY CUTE <span class="mq-icon">✦</span> 
+                    ENJOY YOUR DAY <span class="mq-icon">✿</span>
+                    HAPPY BIRTHDAY <span class="mq-icon">✿</span> 
+                    STAY CUTE <span class="mq-icon">✦</span> 
+                    ENJOY YOUR DAY <span class="mq-icon">✿</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="climax-section">
+            <h2 class="big-hbd text-mask">
+                <span class="c-char">H</span><span class="c-char">B</span><span class="c-char">D</span><span class="c-char">!</span>
+            </h2>
+            
+            <div class="cute-tv" id="video-tv">
+                <div class="video-inner gooey-filter">
+                    <video id="hbd-vid" loop playsinline preload="metadata">
+                        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                    </video>
+                    <div class="play-btn-wrapper magnetic-wrap" id="play-wrap" data-magnetic-hover="true">
+                        <div class="magnetic-inner">
+                            <div class="play-btn" id="play-btn">▶</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="footer">
+            <p class="final-msg" id="f-msg">
+                Semoga hari ini dipenuhi dengan kejutan manis, hadiah lucu, dan kebahagiaan yang berlimpah. Teruslah bersinar! ✨
+            </p>
+            
+            <div class="magnetic-wrap" data-magnetic-hover="true">
+                <div class="magnetic-inner">
+                    <button class="btn-confetti" id="btn-pop">Klik untuk Kejutan 🎈</button>
+                </div>
+            </div>
+
+            <div class="credits">MADE WITH 💖 & GSAP</div>
+        </section>
+
+    </main>
+
+    <script>
+        // 1. Initialize Lenis (Smooth Scroll)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+        
+        // Sync Lenis with GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+
+        // 2. Custom Awwwards Cursor & Magnetic Logic
+        const cursor = { x: window.innerWidth/2, y: window.innerHeight/2 };
+        const dot = { x: window.innerWidth/2, y: window.innerHeight/2, el: document.getElementById('cursor-d') };
+        const follower = { x: window.innerWidth/2, y: window.innerHeight/2, el: document.getElementById('cursor-f') };
+        
+        const isMobile = window.matchMedia("(max-width: 768px)").matches;
+
+        if (!isMobile) {
+            window.addEventListener('mousemove', (e) => {
+                cursor.x = e.clientX; cursor.y = e.clientY;
+            });
+
+            // GSAP Ticker for buttery smooth cursor follow
+            gsap.ticker.add(() => {
+                const dt = 1.0 - Math.pow(1.0 - 0.2, gsap.ticker.deltaRatio());
+                
+                // Dot is fast
+                dot.x += (cursor.x - dot.x) * 0.5;
+                dot.y += (cursor.y - dot.y) * 0.5;
+                gsap.set(dot.el, { x: dot.x, y: dot.y });
+                
+                // Follower is slower (elastic/spring feel)
+                follower.x += (cursor.x - follower.x) * 0.15;
+                follower.y += (cursor.y - follower.y) * 0.15;
+                gsap.set(follower.el, { x: follower.x, y: follower.y });
+            });
+
+            // Magnetic Buttons Logic
+            const magnetics = document.querySelectorAll('.magnetic-wrap');
+            magnetics.forEach(wrap => {
+                const inner = wrap.querySelector('.magnetic-inner');
+                const hoverType = wrap.getAttribute('data-magnetic-hover');
+
+                wrap.addEventListener('mousemove', (e) => {
+                    const rect = wrap.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    
+                    // Move inner element towards cursor
+                    gsap.to(inner, { x: x * 0.4, y: y * 0.4, duration: 0.5, ease: "power2.out" });
+                    
+                    // Snap cursor follower to element center
+                    cursor.x = rect.left + rect.width / 2 + (x*0.1);
+                    cursor.y = rect.top + rect.height / 2 + (y*0.1);
+                });
+
+                wrap.addEventListener('mouseenter', () => {
+                    if(hoverType === 'drag') document.body.classList.add('hover-drag');
+                    else document.body.classList.add('hover-magnetic');
+                });
+
+                wrap.addEventListener('mouseleave', () => {
+                    gsap.to(inner, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.3)" });
+                    document.body.classList.remove('hover-magnetic', 'hover-drag');
+                    // Reset cursor snap
+                    window.addEventListener('mousemove', resetCursorPosition, {once: true});
+                });
+            });
+            
+            function resetCursorPosition(e) { cursor.x = e.clientX; cursor.y = e.clientY; }
+            
+            // Generic hover for links/buttons
+            document.querySelectorAll('a, button').forEach(el => {
+                if(!el.closest('.magnetic-wrap')) {
+                    el.addEventListener('mouseenter', () => document.body.classList.add('hover-magnetic'));
+                    el.addEventListener('mouseleave', () => document.body.classList.remove('hover-magnetic'));
+                }
+            });
+        }
+
+        // 3. Interactive Canvas (Web GL alternative using 2D Canvas for shapes)
+        const canvas = document.getElementById('interactive-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        let w, h;
+        let particles = [];
+        
+        const SVGShapes = [
+            // Heart
+            new Path2D("M0,15 A15,15 0 0,1 30,15 A15,15 0 0,1 60,15 Q60,35 30,60 Q0,35 0,15 Z"),
+            // Star
+            new Path2D("M25,0 L32,15 L50,18 L37,30 L40,48 L25,38 L10,48 L13,30 L0,18 L18,15 Z")
+        ];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class CuteParticle {
+            constructor() { this.reset(true); }
+            reset(initial = false) {
+                this.x = Math.random() * w;
+                this.y = initial ? Math.random() * h : h + 50; // Start below screen if recycling
+                this.size = Math.random() * 0.4 + 0.2;
+                this.shape = SVGShapes[Math.floor(Math.random() * SVGShapes.length)];
+                this.color = Math.random() > 0.5 ? '#FF69B4' : (Math.random() > 0.5 ? '#FFB6C1' : '#FFFDD0');
+                this.vy = -(Math.random() * 1 + 0.5); // Float up
+                this.vx = (Math.random() - 0.5) * 1;
+                this.rot = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.02;
+                this.opacity = Math.random() * 0.3 + 0.1;
+            }
+            update() {
+                this.y += this.vy;
+                this.x += this.vx + Math.sin(this.y * 0.01) * 0.5; // Wobble
+                this.rot += this.rotSpeed;
+                
+                // Repel from mouse
+                if (!isMobile) {
+                    const dx = this.x - follower.x;
+                    const dy = this.y - follower.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 150) {
+                        this.x += dx * 0.02;
+                        this.y += dy * 0.02;
+                    }
+                }
+
+                if (this.y < -50) this.reset();
+                this.draw();
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.scale(this.size, this.size);
+                ctx.rotate(this.rot);
+                // Center the path drawing roughly
+                ctx.translate(-30, -30); 
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.fill(this.shape);
+                ctx.restore();
+            }
+        }
+
+        for(let i=0; i< (isMobile ? 15 : 35); i++) particles.push(new CuteParticle());
+
+        function renderCanvas() {
+            ctx.clearRect(0, 0, w, h);
+            particles.forEach(p => p.update());
+            requestAnimationFrame(renderCanvas);
+        }
+        renderCanvas();
+
+        // Canvas Confetti Pop Function
+        function popConfetti() {
+            for(let i=0; i<30; i++) {
+                let p = new CuteParticle();
+                p.x = cursor.x || w/2; p.y = cursor.y || h;
+                p.vy = -(Math.random() * 10 + 5); // Explode up
+                p.vx = (Math.random() - 0.5) * 15;
+                p.opacity = 1; p.size = Math.random() * 0.6 + 0.3;
+                particles.push(p);
+            }
+            // Cleanup extra particles after a while
+            setTimeout(() => { if(particles.length > 35) particles.splice(35, particles.length-35); }, 4000);
+        }
+
+        document.getElementById('btn-pop').addEventListener('click', () => popConfetti());
+
+        // 4. GSAP Animations Setup
+        
+        // Text Splitting
+        const splitStory = new SplitType('#s-text', { types: 'words' });
+        const splitFooter = new SplitType('#f-msg', { types: 'lines' });
+
+        // A. Loader Sequence
+        const tlLoader = gsap.timeline({
+            onComplete: () => {
+                document.getElementById('loader').style.display = 'none';
+                initScrollAnimations();
+            }
+        });
+        
+        let pct = { val: 0 };
+        tlLoader
+            .to(pct, { val: 100, duration: 2, ease: "power1.inOut", onUpdate: () => { document.getElementById('l-pct').innerText = Math.round(pct.val) + '%'; }})
+            .to('.loader-blob', { scale: 30, duration: 1, ease: "power4.inOut" })
+            .to('#loader', { opacity: 0, duration: 0.5 }, "-=0.2");
+
+        // B. Master Scroll Animations
+        function initScrollAnimations() {
+            // Hero Intro
+            const tlHero = gsap.timeline();
+            tlHero.from('.hero-tag', { y: 50, opacity: 0, duration: 1, ease: "back.out(1.5)" })
+                  .from('.h-char', { yPercent: 100, duration: 1, stagger: 0.05, ease: "power4.out" }, "-=0.8")
+                  .from('.sticker', { scale: 0, rotate: -45, duration: 1, stagger: 0.1, ease: "elastic.out(1, 0.5)" }, "-=0.5")
+                  .from('#h-scroll', { opacity: 0, y: 20, duration: 1 }, "-=0.5");
+
+            // Hero Parallax on Scroll
+            gsap.to('.hero-title', { y: -150, opacity: 0.5, ease: "none", scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }});
+            gsap.to('.stk-1', { y: -100, x: -50, rotate: 20, scrollTrigger: { trigger: '.hero', start: 'top top', scrub: 1 }});
+            gsap.to('.stk-2', { y: -150, x: 50, rotate: -30, scrollTrigger: { trigger: '.hero', start: 'top top', scrub: 1.5 }});
+            gsap.to('.stk-3', { y: -80, scale: 1.2, scrollTrigger: { trigger: '.hero', start: 'top top', scrub: 0.5 }});
+
+            // Story Text Scroll Reveal (Awwwards Style Gradient Wipe)
+            gsap.to(splitStory.words, {
+                backgroundPosition: "0% 0%", stagger: 0.1, ease: "none",
+                scrollTrigger: { trigger: '.story', start: "top 60%", end: "bottom 80%", scrub: 0.5 }
+            });
+            gsap.from('.decorative-bow', { scale: 0, opacity: 0, duration: 1, ease: "back.out(1.5)", scrollTrigger: { trigger: '.story', start: "top 70%" }});
+
+            // Gallery Horizontal Scroll (Desktop) or Fade Up (Mobile)
+            gsap.from('#g-title-anim', { yPercent: 100, duration: 1, ease: "power4.out", scrollTrigger: { trigger: '.gallery-section', start: 'top 80%' }});
+            
+            if(!isMobile) {
+                // Horizontal Scroll pinning
+                const track = document.getElementById('g-track');
+                const trackWidth = track.scrollWidth - window.innerWidth;
+                
+                gsap.to(track, {
+                    x: -trackWidth - 100, // Move left
+                    ease: "none",
+                    scrollTrigger: { trigger: '.gallery-section', start: 'center center', end: () => `+=${trackWidth + 500}`, pin: true, scrub: 1 }
+                });
+
+                // Parallax images inside gallery items based on track movement
+                gsap.utils.toArray('.gal-img img').forEach((img, i) => {
+                    gsap.to(img, {
+                        xPercent: 20, ease: "none",
+                        scrollTrigger: { trigger: '.gallery-section', start: 'center center', end: () => `+=${trackWidth + 500}`, scrub: 1 }
+                    });
+                });
+            } else {
+                // Simple stagger for mobile
+                gsap.from('.gal-item', { y: 100, opacity: 0, duration: 1, stagger: 0.2, scrollTrigger: { trigger: '.gallery-track', start: 'top 70%' }});
+            }
+
+            // Marquee Velocity based Skew (Awwwards staple)
+            const proxy = { skew: 0 };
+            const skewSetter = gsap.quickSetter('.marquee-inner', 'skewX', 'deg');
+            const clamp = gsap.utils.clamp(-20, 20);
+            
+            ScrollTrigger.create({
+                onUpdate: (self) => {
+                    const skew = clamp(self.getVelocity() / -100);
+                    if (Math.abs(skew) > Math.abs(proxy.skew)) {
+                        proxy.skew = skew;
+                        gsap.to(proxy, { skew: 0, duration: 0.8, ease: "power3", overwrite: true, onUpdate: () => skewSetter(proxy.skew) });
+                    }
+                }
+            });
+            
+            // Infinite move marquee
+            const mqInner = document.getElementById('mq-inner');
+            mqInner.innerHTML += mqInner.innerHTML; // duplicate
+            gsap.to(mqInner, { xPercent: -50, duration: 15, repeat: -1, ease: "none" });
+
+            // Climax HBD Animation
+            gsap.from('.c-char', {
+                yPercent: 120, rotationZ: () => Math.random() * 20 - 10, opacity: 0,
+                duration: 1.5, stagger: 0.1, ease: "elastic.out(1, 0.5)",
+                scrollTrigger: { trigger: '.climax-section', start: 'top 60%' }
+            });
+
+            // TV Video Reveal
+            gsap.to('#video-tv', {
+                scale: 1, opacity: 1, duration: 1.5, ease: "power4.out",
+                scrollTrigger: { trigger: '#video-tv', start: 'top 80%' }
+            });
+
+            // Footer Text Reveal
+            splitFooter.lines.forEach(line => {
+                let wrap = document.createElement('div'); wrap.className = 'text-mask';
+                line.parentNode.insertBefore(wrap, line); wrap.appendChild(line);
+                gsap.set(line, { yPercent: 100 });
+            });
+            gsap.to(splitFooter.lines, {
+                yPercent: 0, duration: 1, stagger: 0.1, ease: "power3.out",
+                scrollTrigger: { trigger: '.footer', start: 'top 80%' }
+            });
+            gsap.from('.btn-confetti', { scale: 0, opacity: 0, duration: 1, delay: 0.5, ease: "back.out(1.5)", scrollTrigger: { trigger: '.footer', start: 'top 80%' }});
+        }
+
+        // 5. Video Play Logic
+        const vid = document.getElementById('hbd-vid');
+        const playBtnWrap = document.getElementById('play-wrap');
+        const playBtn = document.getElementById('play-btn');
+
+        playBtnWrap.addEventListener('click', () => {
+            if (vid.paused) {
+                vid.play();
+                gsap.to(playBtnWrap, { opacity: 0, duration: 0.3, onComplete: () => playBtnWrap.style.pointerEvents = 'none' });
+                // Pop some confetti for fun
+                popConfetti();
+            }
+        });
+        
+        vid.addEventListener('pause', () => {
+            playBtnWrap.style.pointerEvents = 'auto';
+            playBtn.innerText = 'II';
+            gsap.to(playBtnWrap, { opacity: 1, duration: 0.3 });
+        });
+        vid.addEventListener('ended', () => {
+            playBtnWrap.style.pointerEvents = 'auto';
+            playBtn.innerText = '↺';
+            gsap.to(playBtnWrap, { opacity: 1, duration: 0.3 });
+        });
+
+    </script>
+</body>
+</html>
